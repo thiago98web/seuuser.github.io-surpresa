@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma surpresa especial para você 💛</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700&display=swap');
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --pink:   #e0529a;
+    --blue:   #4a7ee0;
+    --amber:  #d97706;
+    --teal:   #0f766e;
+    --gold:   #b45309;
+    --purple: #7c3aed;
+    --red:    #dc2626;
+  }
+
+  html, body { height:100%; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #fffdf8;
+    color: #2d2d2d;
+    min-height: 100vh;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── progress dots ── */
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 1.2rem 0 0;
+    min-height: 32px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #e0c8d8;
+    transition: background .4s, transform .4s;
+  }
+  .dot.active { background: var(--pink); transform: scale(1.35); }
+  .dot.done   { background: #d4a0c0; }
+
+  /* ── scene base ── */
+  .scene {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn .7s ease forwards;
+  }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+
+  .scene-tag {
+    font-size: clamp(.6rem, 2vw, .72rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c084aa;
+    margin-bottom: .7rem;
+    font-weight: 700;
+  }
+
+  .scene-icon {
+    font-size: clamp(3rem, 10vw, 4.5rem);
+    margin-bottom: 1rem;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .scene-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: .9rem;
+    max-width: 560px;
+  }
+
+  .scene-text {
+    font-size: clamp(.9rem, 2.5vw, 1.05rem);
+    color: #666;
+    line-height: 1.9;
+    max-width: 500px;
+    margin-bottom: 1.8rem;
+  }
+
+  /* ── buttons ── */
+  .btn {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(.85rem, 2.5vw, .95rem);
+    font-weight: 700;
+    padding: .85rem clamp(1.4rem, 4vw, 2.2rem);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    color: #fff;
+    transition: transform .18s, box-shadow .18s;
+  }
+  .btn:hover  { transform: scale(1.06); }
+  .btn:active { transform: scale(.97); }
+
+  .btn-pink   { background: var(--pink);   box-shadow: 0 6px 22px rgba(224,82,154,.35); }
+  .btn-blue   { background: var(--blue);   box-shadow: 0 6px 22px rgba(74,126,224,.35); }
+  .btn-amber  { background: var(--amber);  box-shadow: 0 6px 22px rgba(217,119,6,.35); }
+  .btn-teal   { background: var(--teal);   box-shadow: 0 6px 22px rgba(15,118,110,.35); }
+  .btn-gold   { background: var(--gold);   box-shadow: 0 6px 22px rgba(180,83,9,.4); }
+  .btn-purple { background: var(--purple); box-shadow: 0 6px 22px rgba(124,58,237,.4); }
+  .btn-red    { background: var(--red);    box-shadow: 0 6px 22px rgba(220,38,38,.4); }
+
+  /* ── backgrounds ── */
+  .bg-warm   { background: linear-gradient(160deg,#fffdf8 0%,#fff5eb 100%); }
+  .bg-blue   { background: linear-gradient(160deg,#f8fbff 0%,#eef4ff 100%); }
+  .bg-rose   { background: linear-gradient(160deg,#fffaf8 0%,#fff0f6 100%); }
+  .bg-reveal { background: linear-gradient(160deg,#fff9f0 0%,#ffe8f5 50%,#e8f4ff 100%); }
+  .bg-d1     { background: linear-gradient(160deg,#0d0d1a 0%,#1a0d2e 100%); }
+  .bg-d2     { background: linear-gradient(160deg,#0a0a0a 0%,#1a1a1a 100%); }
+  .bg-d3     { background: linear-gradient(160deg,#0d1a0d 0%,#0a2010 100%); }
+  .bg-d4     { background: linear-gradient(160deg,#1a0a0a 0%,#2a0d0d 100%); }
+  .bg-d5     { background: linear-gradient(160deg,#0a0d1a 0%,#101828 100%); }
+
+  /* ── suspense ── */
+  .sp-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sp-line {
+    font-size: clamp(.85rem, 2.5vw, 1rem);
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .7s ease, transform .7s ease;
+    margin-bottom: .6rem;
+    letter-spacing: .4px;
+    padding: 0 1rem;
+  }
+  .sp-line.show { opacity:1; transform:translateY(0); }
+
+  .hb-row {
+    display: flex; gap: 5px;
+    align-items: center; justify-content: center;
+    margin: .6rem 0;
+    opacity: 0; transition: opacity .6s ease;
+  }
+  .hb-row.show { opacity:1; }
+  .hb {
+    width: 7px; height: 7px; border-radius: 50%;
+    animation: hbp 1s ease-in-out infinite;
+  }
+  @keyframes hbp { 0%,100%{transform:scale(1);opacity:.4} 50%{transform:scale(1.8);opacity:1} }
+
+  .big-num {
+    font-size: clamp(4rem,12vw,6rem);
+    font-weight: 900;
+    opacity: 0; transform: scale(.4);
+    transition: opacity .35s ease, transform .35s ease;
+    min-height: 6rem;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .big-num.show { opacity:1; transform:scale(1); }
+  .big-num.hide { opacity:0; transform:scale(2.2); }
+
+  .env-wrap {
+    cursor: pointer; margin-top: .8rem;
+    opacity: 0; transition: opacity .8s ease;
+  }
+  .env-wrap.show { opacity:1; }
+  .env-icon {
+    font-size: clamp(2.8rem,9vw,4rem);
+    display: block;
+    transition: transform .3s;
+    animation: float 1.5s ease-in-out infinite;
+  }
+  .env-wrap:hover .env-icon { transform: scale(1.15) rotate(-4deg); }
+  .env-shake { animation: envShake .5s ease !important; }
+  @keyframes envShake { 0%,100%{transform:rotate(0)} 20%{transform:rotate(-9deg)} 40%{transform:rotate(9deg)} 60%{transform:rotate(-5deg)} 80%{transform:rotate(5deg)} }
+  .env-hint { font-size: .72rem; color:#777; margin-top:.4rem; letter-spacing:1px; }
+
+  /* ── stars bg ── */
+  .stars-bg {
+    pointer-events:none; position:absolute;
+    top:0; left:0; width:100%; height:100%; overflow:hidden;
+  }
+  .star-p { position:absolute; border-radius:50%; animation:twinkle linear infinite; }
+  @keyframes twinkle { 0%,100%{opacity:0;transform:scale(.5)} 50%{opacity:1;transform:scale(1)} }
+
+  /* ── reveal ── */
+  .confetti-wrap {
+    pointer-events:none; position:absolute;
+    top:0; left:0; right:0; height:100%; overflow:hidden;
+  }
+  .cp { position:absolute; border-radius:2px; animation:cpfall linear infinite; opacity:0; }
+  @keyframes cpfall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(600deg);opacity:0} }
+
+  .heartbeat { animation: heartbeat 1.2s ease-in-out infinite; }
+  @keyframes heartbeat { 0%,100%{transform:scale(1)} 14%{transform:scale(1.18)} 28%{transform:scale(1)} 42%{transform:scale(1.12)} 70%{transform:scale(1)} }
+
+  .reveal-inner {
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; width:100%;
+  }
+
+  .reveal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.7rem,5vw,2.4rem);
+    color: #d44b8c;
+    line-height: 1.2;
+    margin-bottom: .5rem;
+  }
+  .reveal-sub {
+    font-size: clamp(.95rem,3vw,1.15rem);
+    color: #e07ab0;
+    margin-bottom: .5rem;
+  }
+  .reveal-text { font-size: clamp(.85rem,2.2vw,1rem); color:#888; margin-bottom:1rem; line-height:1.8; }
+
+  .reveal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px; width: 100%;
+    max-width: 540px;
+    margin: .5rem auto 0;
+  }
+
+  .reveal-card {
+    background: #fff; border-radius: 18px;
+    padding: 1.2rem .8rem; text-align: center;
+    border: 1px solid #f0d8e8;
+    animation: popIn .55s cubic-bezier(.34,1.56,.64,1) forwards;
+    opacity:0; transform:scale(.6);
+  }
+  @keyframes popIn { to{opacity:1;transform:scale(1)} }
+  .r-icon  { font-size: 2rem; display:block; margin-bottom:.4rem; }
+  .r-role  { font-size:.62rem; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; margin-bottom:.2rem; }
+  .r-msg   { font-size:.78rem; color:#aaa; line-height:1.4; }
+
+  .pink-role   { color: var(--pink); }
+  .amber-role  { color: var(--amber); }
+  .purple-role { color: var(--purple); }
+
+  .emoji-row { font-size:1.5rem; margin-top:1.8rem; animation:float 2s ease-in-out infinite; }
+  .footer-note { font-size:.8rem; color:#ccc; margin-top:1.2rem; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="progress-dots" id="dots"></div>
+  <div id="scene-wrap"></div>
+</div>
+
+<script>
+const STORY = [
+  {
+    bg:'bg-warm', icon:'☀️', tag:'Capítulo 1',
+    title:'Era uma vez, uma vida normal...',
+    text:'Dias comuns, rotina de sempre, café da manhã, trabalho, jantar. Tudo parecia igual a qualquer outro ano. Mas às vezes, a vida guarda surpresas maiores do que a gente imagina.',
+    btn:'Continuar a história →', btnClass:'btn-pink',
+  },
+  {
+    bg:'bg-blue', icon:'💑', tag:'Capítulo 2',
+    title:'Dois corações, um sonho',
+    text:'Entre risadas e planos, nós dois começamos a imaginar como seria ter alguém pequenininho em casa. Aquele olhar que faz tudo valer a pena. Aquele cheirinho de bebê que a gente ainda não conhecia, mas já amava.',
+    btn:'E então... →', btnClass:'btn-blue',
+  },
+  {
+    bg:'bg-rose', icon:'🤫', tag:'Capítulo 3',
+    title:'Um segredinho guardado a sete chaves',
+    text:'Por semanas, carregamos essa notícia no coração, sem conseguir dormir direito de tanta alegria. Olhávamos um pro outro e sorríamos sem razão aparente. Tinha uma coisa muito especial acontecendo...',
+    btn:'Quer saber qual? →', btnClass:'btn-amber',
+  },
+  {
+    bg:'bg-warm', icon:'🌱', tag:'Capítulo 4',
+    title:'Uma sementinha de amor',
+    text:'Uma vida pequenininha começou a crescer. Cheia de batimentos, de possibilidades, de futuro. E com ela, cresceu também a certeza de que a família ia ficar muito mais cheia de alegria.',
+    btn:'Continuar... →', btnClass:'btn-teal',
+  },
+  {
+    bg:'bg-blue', icon:'💌', tag:'Capítulo 5',
+    title:'Chegou a hora de contar',
+    text:'Escolhemos você com muito amor para receber essa notícia primeiro. Porque família é quem a gente quer por perto nos momentos mais importantes. E esse momento... é o mais importante de todos.',
+    btn:'Continuar →', btnClass:'btn-gold',
+  },
+  { isSuspense:true, sp:1 },
+  { isSuspense:true, sp:2 },
+  { isSuspense:true, sp:3 },
+  { isSuspense:true, sp:4 },
+  { isSuspense:true, sp:5 },
+  { isReveal:true },
+];
+
+const SP_CONFIGS = {
+  1: {
+    bg:'bg-d1',
+    lines:[
+      {text:'Respira fundo...',           color:'#c0a0e0', delay:400},
+      {text:'Sente o coração acelerar...', color:'#9080d0', delay:1100},
+    ],
+    hb:{color:'#9060cc', delay:800},
+    countdown:true, cdColor:'#c89aff',
+    afterCd:{text:'Algo está prestes a mudar para sempre...', color:'#b080f0', delay:300},
+    btnText:'Continuar...', btnClass:'btn-purple',
+  },
+  2: {
+    bg:'bg-d2',
+    lines:[
+      {text:'Você está preparado?', color:'#e0e0a0', delay:400},
+      {text:'Tem certeza?',          color:'#d0d060', delay:1000},
+      {text:'Mesmo assim?',          color:'#c0c030', delay:1600},
+    ],
+    hb:{color:'#c0b040', delay:700},
+    cdColor:'#ffe066',
+    afterCd:{text:'Porque depois daqui... nada será igual.', color:'#ffe066', delay:300},
+    btnText:'Eu quero saber →', btnClass:'btn-amber',
+  },
+  3: {
+    bg:'bg-d3',
+    lines:[
+      {text:'Pode ser que você chore...',             color:'#80e0a0', delay:400},
+      {text:'E tá tudo bem chorar.',                  color:'#60c080', delay:1100},
+      {text:'Porque essa notícia merece cada lágrima.', color:'#40a060', delay:1800},
+    ],
+    hb:{color:'#40c070', delay:800},
+    cdColor:'#5effa0',
+    afterCd:{text:'Prepare seu coraçãozinho...', color:'#5effa0', delay:300},
+    btnText:'Estou pronto →', btnClass:'btn-teal',
+  },
+  4: {
+    bg:'bg-d4',
+    lines:[
+      {text:'Três palavras vão mudar tudo...', color:'#ffb0a0', delay:400},
+      {text:'Apenas. Três. Palavras.',          color:'#ff8070', delay:1000},
+      {text:'...',                              color:'#ff6060', delay:1700},
+      {text:'Você já desconfia, né?',           color:'#ff9060', delay:2400},
+    ],
+    hb:{color:'#ff5050', delay:700},
+    cdColor:'#ff7060',
+    afterCd:{text:'Segura o coração!', color:'#ffb090', delay:300},
+    btnText:'Quero as três palavras! →', btnClass:'btn-red',
+  },
+  5: {
+    bg:'bg-d5',
+    lines:[
+      {text:'Este é o momento.',                      color:'#90c8ff', delay:400},
+      {text:'O instante que divide a sua vida em',    color:'#70b0ff', delay:1000},
+      {text:'antes e depois.',                         color:'#50c8ff', delay:1600},
+      {text:'Toque no envelope quando estiver pronto.', color:'#80e0ff', delay:2300},
+    ],
+    hb:{color:'#4090ff', delay:800},
+    showEnvelope:true,
+  },
+};
+
+let current = 0;
+
+/* ── helpers ── */
+function show(el, delay){ setTimeout(()=>el.classList.add('show'), delay); }
+
+function makeDots(){
+  const d = document.getElementById('dots');
+  d.innerHTML = '';
+  for(let i=0; i<5; i++){
+    const dot = document.createElement('div');
+    dot.className = 'dot'+(i<current?' done':'')+(i===current?' active':'');
+    d.appendChild(dot);
+  }
+}
+
+function makeStars(parent){
+  const colors=['#ff6b9d','#ffd166','#a78bfa','#60d8ff','#34d399'];
+  for(let i=0;i<28;i++){
+    const s=document.createElement('div');
+    s.className='star-p';
+    const sz=(2+Math.random()*4)+'px';
+    s.style.cssText=`width:${sz};height:${sz};left:${Math.random()*100}%;top:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${(1.5+Math.random()*3).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+    parent.appendChild(s);
+  }
+}
+
+function makeConfetti(parent){
+  const colors=['#ff6b9d','#ff8c42','#ffd166','#06d6a0','#118ab2','#a78bfa','#f472b6','#34d399'];
+  for(let i=0;i<90;i++){
+    const el=document.createElement('div');
+    el.className='cp';
+    el.style.cssText=`left:${Math.random()*100}%;width:${(6+Math.random()*8).toFixed(0)}px;height:${(6+Math.random()*8).toFixed(0)}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${(3+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+    parent.appendChild(el);
+  }
+}
+
+function spLine(text,color,delay,parent){
+  const el=document.createElement('div');
+  el.className='sp-line'; el.style.color=color; el.textContent=text;
+  parent.appendChild(el); show(el,delay);
+}
+
+function hbRow(color,delay,parent){
+  const row=document.createElement('div'); row.className='hb-row';
+  for(let i=0;i<5;i++){
+    const h=document.createElement('div');
+    h.className='hb'; h.style.cssText=`background:${color};animation-delay:${(i*.12).toFixed(2)}s`;
+    row.appendChild(h);
+  }
+  parent.appendChild(row); show(row,delay);
+}
+
+/* ── render functions ── */
+function renderStory(idx){
+  makeDots();
+  const s=STORY[idx];
+  const wrap=document.getElementById('scene-wrap'); wrap.innerHTML='';
+  const scene=document.createElement('div');
+  scene.className=`scene ${s.bg}`;
+  scene.innerHTML=`
+    <div class="scene-tag">${s.tag}</div>
+    <div class="scene-icon">${s.icon}</div>
+    <div class="scene-title">${s.title}</div>
+    <div class="scene-text">${s.text}</div>
+    <button class="btn ${s.btnClass}" onclick="next()">${s.btn}</button>
+  `;
+  wrap.appendChild(scene);
+}
+
+function renderSuspense(sp){
+  document.getElementById('dots').innerHTML='';
+  const cfg=SP_CONFIGS[sp];
+  const wrap=document.getElementById('scene-wrap'); wrap.innerHTML='';
+  const scene=document.createElement('div');
+  scene.className=`scene ${cfg.bg}`;
+
+  const sb=document.createElement('div'); sb.className='stars-bg';
+  makeStars(sb); scene.appendChild(sb);
+
+  const sc=document.createElement('div'); sc.className='sp-container';
+  scene.appendChild(sc);
+
+  cfg.lines.forEach(l=>spLine(l.text,l.color,l.delay,sc));
+  hbRow(cfg.hb.color,cfg.hb.delay,sc);
+
+  let td=cfg.lines[cfg.lines.length-1].delay+800;
+
+  if(cfg.countdown){
+    const cdEl=document.createElement('div');
+    cdEl.className='big-num'; cdEl.style.color=cfg.cdColor;
+    sc.appendChild(cdEl);
+    setTimeout(()=>{
+      cdEl.textContent='3'; cdEl.classList.add('show');
+      let n=3;
+      const tick=()=>{
+        cdEl.classList.add('hide');
+        setTimeout(()=>{
+          n--;
+          if(n>0){ cdEl.textContent=n; cdEl.classList.remove('hide'); setTimeout(tick,1000); }
+          else{ cdEl.textContent='💫'; cdEl.classList.remove('hide'); }
+        },350);
+      };
+      setTimeout(tick,1000);
+    },td);
+    td+=4200;
+  }
+
+  if(cfg.afterCd){
+    const al=document.createElement('div');
+    al.className='sp-line'; al.style.color=cfg.afterCd.color; al.textContent=cfg.afterCd.text;
+    sc.appendChild(al); show(al,td+cfg.afterCd.delay);
+    td+=cfg.afterCd.delay+800;
+  }
+
+  if(cfg.showEnvelope){
+    const env=document.createElement('div'); env.className='env-wrap';
+    env.innerHTML='<span class="env-icon">📩</span><div class="env-hint">toque para revelar</div>';
+    env.onclick=()=>{ env.querySelector('.env-icon').classList.add('env-shake'); setTimeout(next,600); };
+    sc.appendChild(env);
+    setTimeout(()=>env.classList.add('show'),td+500);
+  } else {
+    const btnEl=document.createElement('button');
+    btnEl.className=`btn ${cfg.btnClass}`;
+    btnEl.textContent=cfg.btnText;
+    btnEl.style.cssText='opacity:0;transition:opacity .6s ease;margin-top:1rem;';
+    btnEl.onclick=next;
+    sc.appendChild(btnEl);
+    setTimeout(()=>{ btnEl.style.opacity='1'; },td);
+  }
+
+  wrap.appendChild(scene);
+}
+
+function renderReveal(){
+  document.getElementById('dots').innerHTML='';
+  const wrap=document.getElementById('scene-wrap'); wrap.innerHTML='';
+  const scene=document.createElement('div');
+  scene.className='scene bg-reveal';
+
+  const cw=document.createElement('div'); cw.className='confetti-wrap';
+  makeConfetti(cw); scene.appendChild(cw);
+
+  const inner=document.createElement('div'); inner.className='reveal-inner';
+  inner.innerHTML=`
+    <div class="scene-tag" style="color:#c084aa;">A grande revelação 🎉</div>
+    <div class="scene-icon heartbeat">👶</div>
+    <div class="reveal-title">Estamos grávidos! 🌟</div>
+    <div class="reveal-sub">Um anjo está chegando pra família!</div>
+    <div class="reveal-text">Uma vida pequenininha já está crescendo com muito amor.<br>A nossa família acaba de ficar muito mais completa. 🍼</div>
+  `;
+
+  const grid=document.createElement('div'); grid.className='reveal-grid';
+  const roles=[
+    { icon:'👴👵', role:'Vovôs',  cls:'amber-role',  msg:'Preparem o colo, chegou a vez de vocês!' },
+    { icon:'👵👴', role:'Vovós',  cls:'pink-role',   msg:'O coraçãozinho já te ama!' },
+    { icon:'🧔👩', role:'Tios',   cls:'purple-role', msg:'Prontos pra mimar muito!' },
+  ];
+  roles.forEach((r,i)=>{
+    const card=document.createElement('div');
+    card.className='reveal-card'; card.style.animationDelay=(i*.2+.2)+'s';
+    card.innerHTML=`<span class="r-icon">${r.icon}</span><div class="r-role ${r.cls}">${r.role}</div><div class="r-msg">${r.msg}</div>`;
+    grid.appendChild(card);
+  });
+
+  inner.appendChild(grid);
+  inner.innerHTML+=`<div class="emoji-row">💛 🍼 🌟 👣 🌈 💛</div>`;
+  inner.innerHTML+=`<div class="footer-note">Com todo o amor do mundo ❤️</div>`;
+  scene.appendChild(inner);
+  wrap.appendChild(scene);
+}
+
+function renderScene(idx){
+  const s=STORY[idx];
+  if(s.isReveal)  { renderReveal();      return; }
+  if(s.isSuspense){ renderSuspense(s.sp); return; }
+  renderStory(idx);
+}
+
+function next(){
+  current++;
+  if(current>=STORY.length) current=STORY.length-1;
+  renderScene(current);
+}
+
+renderScene(0);
+</script>
+</body>
+</html>
